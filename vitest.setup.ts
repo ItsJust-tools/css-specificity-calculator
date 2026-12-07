@@ -23,3 +23,20 @@ if (!Blob.prototype.text) {
     configurable: true,
   });
 }
+
+// jsdom 31 implements URL.createObjectURL/revokeObjectURL against its own
+// Blob internals, but the test code uses Node's Blob, so the call throws
+// TypeError on a missing internal buffer. Unconditionally override both with
+// no-op stubs (do NOT guard with typeof — under vitest the methods exist yet
+// still throw). The exporter tests stub the whole canvas/Image plumbing, so
+// the fake URL string is never fetched.
+Object.defineProperty(URL, 'createObjectURL', {
+  value: () => 'blob:mock-object-url',
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: () => {},
+  writable: true,
+  configurable: true,
+});
